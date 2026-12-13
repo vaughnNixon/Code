@@ -1,0 +1,11 @@
+renders/
+films/*/shots/
+films/*/silent.mp4
+films/*/audio.wav
+films/*/list.txt
+films/*/film.json
+films/*/voice_parts/
+films/*/node_modules/
+__pycache__/
+*.pyc
+.DS_Store

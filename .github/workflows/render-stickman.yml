@@ -1,0 +1,121 @@
+name: Render Stickman Film
+
+on:
+  workflow_dispatch:
+    inputs:
+      film_dir:
+        description: "Path to film folder in repo (e.g. films/case01)"
+        required: true
+      out_name:
+        description: "Output MP4 filename"
+        required: false
+        default: "film.mp4"
+      voice:
+        description: "Kokoro voice for script.txt if no vo.wav/vo.mp3 (e.g. am_onyx, am_michael)"
+        required: false
+        default: "am_onyx"
+      crf:
+        description: "H.264 CRF quality (lower = higher quality)"
+        required: false
+        default: "23"
+      storyboard_only:
+        description: "Set true to generate only storyboard.jpg instead of full MP4"
+        required: false
+        default: "false"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone stickman-skill
+        run: |
+          git clone --depth 1 https://github.com/krishnagoswami52/stickman-skill.git /tmp/stickman-skill
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache Playwright browsers and Kokoro voice model
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/stickman-voice
+          key: stickman-cache-${{ runner.os }}-v1
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install -q numpy scipy pillow playwright kokoro-onnx
+          python3 -m playwright install chromium
+          sudo python3 -m playwright install-deps chromium
+
+      - name: Prepare film folder
+        shell: bash
+        run: |
+          FILM_DIR="${{ github.event.inputs.film_dir }}"
+          SKILL_DIR="/tmp/stickman-skill/skills/stickman"
+          if [[ ! -d "$FILM_DIR" ]]; then
+            echo "Missing film directory: $FILM_DIR"
+            exit 1
+          fi
+          # Ensure engine files are present even if only film.js/audio_mix.py were committed
+          if [[ ! -f "$FILM_DIR/core.js" ]]; then
+            cp -r "$SKILL_DIR/engine/"* "$FILM_DIR/"
+          fi
+          if [[ -f "$FILM_DIR/lib3d.js" || ( -f "$FILM_DIR/film.js" && $(grep -c "THREE\|world3d" "$FILM_DIR/film.js") -gt 0 ) ]]; then
+            if [[ ! -f "$FILM_DIR/lib3d.js" ]]; then
+              cp -r "$SKILL_DIR/engine3d/"* "$FILM_DIR/"
+            fi
+            if [[ ! -d "$FILM_DIR/node_modules/three" ]]; then
+              (cd "$FILM_DIR" && npm install --no-save three@0.169.0 --silent)
+            fi
+          fi
+
+          # Generate free Kokoro voiceover if script.txt exists and no voiceover audio is present
+          if [[ -f "$FILM_DIR/script.txt" && ! -f "$FILM_DIR/vo.wav" && ! -f "$FILM_DIR/vo.mp3" ]]; then
+            python3 "$SKILL_DIR/scripts/tts.py" "$FILM_DIR" "$FILM_DIR/script.txt" --voice "${{ github.event.inputs.voice }}"
+          fi
+
+      - name: Render storyboard or full MP4
+        shell: bash
+        run: |
+          FILM_DIR="${{ github.event.inputs.film_dir }}"
+          SKILL_DIR="/tmp/stickman-skill/skills/stickman"
+          if [[ "${{ github.event.inputs.storyboard_only }}" == "true" ]]; then
+            python3 "$SKILL_DIR/scripts/storyboard.py" "$FILM_DIR"
+          else
+            python3 "$SKILL_DIR/scripts/build.py" "$FILM_DIR" --out "${{ github.event.inputs.out_name }}" --crf "${{ github.event.inputs.crf }}"
+          fi
+
+      - name: Collect outputs
+        shell: bash
+        run: |
+          FILM_DIR="${{ github.event.inputs.film_dir }}"
+          mkdir -p /tmp/stickman-artifacts
+          for f in "${{ github.event.inputs.out_name }}" contact_sheet.jpg storyboard.jpg vo.mp3 film.json; do
+            if [[ -f "$FILM_DIR/$f" ]]; then
+              cp "$FILM_DIR/$f" /tmp/stickman-artifacts/
+            fi
+          done
+          ls -lh /tmp/stickman-artifacts
+
+      - name: Upload rendered artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickman-output
+          path: /tmp/stickman-artifacts/*
+          retention-days: 7
