@@ -77,6 +77,22 @@ def send_telegram_file(file_path: Path, caption: str = "") -> None:
         "-F", f"chat_id={chat_id}",
         "-F", f"{field}=@{file_path}",
     ]
+    if method == "sendVideo":
+        try:
+            probe = json.loads(subprocess.check_output([
+                "ffprobe", "-v", "error", "-select_streams", "v:0",
+                "-show_entries", "stream=width,height:format=duration",
+                "-of", "json", str(file_path),
+            ]).decode())
+            st = (probe.get("streams") or [{}])[0]
+            dur = int(float((probe.get("format") or {}).get("duration") or 0))
+            if st.get("width") and st.get("height"):
+                cmd.extend(["-F", f"width={st['width']}", "-F", f"height={st['height']}"])
+            if dur:
+                cmd.extend(["-F", f"duration={dur}"])
+            cmd.extend(["-F", "supports_streaming=true"])
+        except Exception:
+            pass
     if caption:
         cmd.extend(["-F", f"caption={caption}"])
     cmd.append(f"https://api.telegram.org/bot{tg_token}/{method}")
