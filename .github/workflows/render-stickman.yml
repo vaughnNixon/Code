@@ -73,8 +73,8 @@ jobs:
             exit 1
           fi
           # Ensure engine files are present even if only film.js/audio_mix.py were committed
-          if [[ ! -f "$FILM_DIR/core.js" ]]; then
-            cp -r "$SKILL_DIR/engine/"* "$FILM_DIR/"
+          if [[ ! -f "$FILM_DIR/chars.js" ]]; then
+            cp -rn "$SKILL_DIR/engine/"* "$FILM_DIR/" 2>/dev/null || cp -r "$SKILL_DIR/engine/"* "$FILM_DIR/"
           fi
           if [[ -f "$FILM_DIR/lib3d.js" ]] || grep -qE "THREE|world3d" "$FILM_DIR/film.js" 2>/dev/null; then
             if [[ ! -f "$FILM_DIR/lib3d.js" ]]; then
@@ -98,7 +98,7 @@ jobs:
           if [[ "${{ github.event.inputs.storyboard_only }}" == "true" ]]; then
             python3 "$SKILL_DIR/scripts/storyboard.py" "$FILM_DIR"
           else
-            python3 "$SKILL_DIR/scripts/build.py" "$FILM_DIR" --out "${{ github.event.inputs.out_name }}" --crf "${{ github.event.inputs.crf }}"
+            STICKMAN_SCRIPTS="$SKILL_DIR/scripts" python3 scripts/build_film.py "$FILM_DIR" --out "${{ github.event.inputs.out_name }}" --crf "${{ github.event.inputs.crf }}"
           fi
 
       - name: Collect outputs

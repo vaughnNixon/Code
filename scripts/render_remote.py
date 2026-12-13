@@ -93,6 +93,7 @@ def main() -> None:
     ap.add_argument("--storyboard-only", action="store_true")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--fetch-run", type=int, default=0, help="Skip dispatch and fetch/send an existing run ID")
+    ap.add_argument("--keep-artifact", action="store_true", help="Keep GitHub Actions artifact after download instead of deleting it")
     ap.add_argument("--send-tg", action="store_true")
     ap.add_argument("--msg", default="Update stickman film for remote render")
     args = ap.parse_args()
@@ -160,6 +161,14 @@ def main() -> None:
     print(f"[done] extracted artifacts to {dest_dir}")
     for p in sorted(dest_dir.iterdir()):
         print(" -", p, f"({p.stat().st_size} bytes)")
+
+    if not args.keep_artifact:
+        for art in artifacts:
+            try:
+                gh_api("DELETE", f"/repos/{REPO}/actions/artifacts/{art['id']}", token)
+                print(f"[gh] deleted remote artifact {art['id']} ({art['name']})")
+            except Exception as exc:
+                print(f"[warn] could not delete artifact {art['id']}: {exc}")
 
     if args.send_tg:
         target = dest_dir / ("storyboard.jpg" if args.storyboard_only else args.out)
