@@ -59,7 +59,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install -q numpy scipy pillow playwright kokoro-onnx
+          python3 -m pip install -q -r requirements.txt
           python3 -m playwright install chromium
           sudo python3 -m playwright install-deps chromium
 
@@ -76,7 +76,7 @@ jobs:
           if [[ ! -f "$FILM_DIR/core.js" ]]; then
             cp -r "$SKILL_DIR/engine/"* "$FILM_DIR/"
           fi
-          if [[ -f "$FILM_DIR/lib3d.js" || ( -f "$FILM_DIR/film.js" && $(grep -c "THREE\|world3d" "$FILM_DIR/film.js") -gt 0 ) ]]; then
+          if [[ -f "$FILM_DIR/lib3d.js" ]] || grep -qE "THREE|world3d" "$FILM_DIR/film.js" 2>/dev/null; then
             if [[ ! -f "$FILM_DIR/lib3d.js" ]]; then
               cp -r "$SKILL_DIR/engine3d/"* "$FILM_DIR/"
             fi
