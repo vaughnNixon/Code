@@ -1,0 +1,91 @@
+// THE DRY UMBRELLA LIE — Native 9:16 Short cut from Episode 1
+const DET_X=670,SUSP_X=1250,SEAT_Y=560,VO_AT=0.5;
+const LINES=window.VO_LINES||[];
+
+function beatWin(b,fbS,fbE){
+ const rows=LINES.filter(l=>l.beat===b);
+ if(!rows.length)return [fbS,fbE];
+ return [rows[0].start+VO_AT,rows[rows.length-1].end+VO_AT];
+}
+
+const B=[beatWin(0,0.5,6.5),beatWin(1,7.5,14.5),beatWin(2,17.5,27.0)];
+const DUR_FRAMES=Math.ceil((B[2][1]+1.5)*30);
+const TOTAL_DUR=DUR_FRAMES/30;
+const CUT_T=[0,B[1][0],B[2][1]+1.5];
+const CUTF=[0,Math.round(B[1][0]*30),DUR_FRAMES];
+
+function isTalking(t,vid){
+ for(const l of LINES)if(l.voice===vid&&t>=l.start+VO_AT&&t<=l.end+VO_AT)return true;
+ return false;
+}
+
+function detective(t){
+ const spk=isTalking(t,'am_onyx');
+ return {x:DET_X,y:SEAT_Y,s:1,face:1,noLegs:true,breath:t*2.1,hat:true,glasses:true,
+  look:.75,lookY:.06,brow:.3,sad:.1,mouth:spk?talk(t,0,TOTAL_DUR):.18,
+  blink:blinkAt(t,[2.1,5.2]),hands:{l:[-145,210],r:[145,205]}};
+}
+
+function devChar(t){
+ const spk=isTalking(t,'bm_george');
+ return {x:SUSP_X,y:SEAT_Y,s:1,face:-1,noLegs:true,breath:t*2.2,
+  look:-.78,lookY:.08,brow:.3,sad:.18,mouth:spk?talk(t,0,TOTAL_DUR):.16,
+  blink:blinkAt(t,[1.8,4.9]),hands:{l:[-150,spk?lerp(195,165,Math.sin(t*3.5)*.5+.5):208],r:[142,210]},tuck:{l:spk}};
+}
+
+FILM={
+ dur:TOTAL_DUR,
+ cuts:CUTF,
+ fadeIn:.4,
+ fadeOut:.6,
+ ready(){return preloadClues({clue:'assets/clues/clue_03_umbrella.jpg'});},
+ cam(s,u,t){
+  if(s===0)return {x:lerp(1235,1215,ease(u)),y:575,z:lerp(1.42,1.52,ease(u)),b:[8,2,0]};
+  return {x:960,y:640,z:lerp(1.0,1.04,u),b:[16,12,0]};
+ },
+ draw(t,cam,s,u){
+  const isClue=s===1;
+  const st=isClue?CUT_T[1]:t;
+  const bg=layer('bg',cam);drawRoom(bg,true,st,st*.4);
+  const act=layer('act',cam);
+  actor(act,'detective',STRANGER,detective(st),cam,'rgba(255,186,150,1)',1);
+  actor(act,'dev',FRIEND,devChar(st),cam);
+  const fg=layer('fg',cam);drawRoomTable(fg);
+  comp([['bg',cam.b[0]],['act',isClue?12:0],['fg',cam.b[1]]]);
+
+  if(isClue){
+   const tEnter=B[1][0],tPause0=B[1][1],tRev=B[2][0];
+   const slide=seg(t,tEnter,tEnter+.35),flash=1-seg(t,tEnter,tEnter+.16);
+   const inPause=t>tPause0&&t<tRev,inRev=t>=tRev;
+   const zIdle=lerp(1.0,1.06,seg(t,tEnter,tRev));
+   const zRev=lerp(1.06,1.42,ease(seg(t,tRev,tRev+1.0)));
+   const zoom=inRev?zRev:zIdle;
+   const ring=inRev?ease(seg(t,tRev+.25,tRev+1.1)):0;
+
+   drawEvidenceCard(ctx,CLUES.clue,{
+    cy:H*.49,cardW:W*.86,style:'polaroid',
+    badge:inRev?'CLUE EXPOSED':'EVIDENCE #03',
+    caption:'UMBRELLA & SHOES — BONE DRY',timestamp:'',
+    slide,tilt:-0.016,zoom,focus:[0.31, 0.50],ring,ringRadius:116,flash
+   });
+
+   if(inPause){
+    drawBanner(ctx,'SPOT THE LIE BEFORE TIME RUNS OUT',{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1});
+   }else if(inRev){
+    drawBanner(ctx,'FULL CASE ON YOUTUBE',{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))});
+   }
+  }
+
+  const ln=getActiveLine(t,VO_AT);
+  if(ln){
+   const spk=ln.voice==='bm_george'?'DEV':'DETECTIVE';
+   const col='#F6B73C';
+   if(spk!=='DETECTIVE')drawSpeakerBadge(ctx,spk,col);
+   drawSubtitle(ctx,ln.text,{speaker:spk,accent:col});
+  }
+ }
+};
+
+say(B[1][0],'click');
+say(B[2][0],'reveal');
+for(let k=0;k<Math.floor(B[2][0]-B[1][1]);k++)say(B[1][1]+k+.15,'tick');
