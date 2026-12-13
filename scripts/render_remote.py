@@ -89,10 +89,13 @@ def main() -> None:
     ap.add_argument("film_dir", help="Relative film folder in /root/Code (e.g. films/case01)")
     ap.add_argument("--out", default="film.mp4")
     ap.add_argument("--voice", default="am_onyx")
+    ap.add_argument("--cast", default="")
+    ap.add_argument("--speed", default="0.9")
     ap.add_argument("--crf", default="23")
     ap.add_argument("--storyboard-only", action="store_true")
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--fetch-run", type=int, default=0, help="Skip dispatch and fetch/send an existing run ID")
+    ap.add_argument("--no-wait", action="store_true", help="Dispatch workflow, print run URL, and exit without waiting")
     ap.add_argument("--keep-artifact", action="store_true", help="Keep GitHub Actions artifact after download instead of deleting it")
     ap.add_argument("--send-tg", action="store_true")
     ap.add_argument("--msg", default="Update stickman film for remote render")
@@ -110,6 +113,8 @@ def main() -> None:
             "film_dir": args.film_dir,
             "out_name": args.out,
             "voice": args.voice,
+            "cast": args.cast,
+            "speed": str(args.speed),
             "crf": str(args.crf),
             "storyboard_only": "true" if args.storyboard_only else "false",
         }
@@ -131,6 +136,9 @@ def main() -> None:
 
         if not run_id:
             sys.exit("Could not find dispatched GitHub Actions run.")
+        if args.no_wait:
+            print(f"[gh] dispatched run_id={run_id}")
+            return
 
     conclusion = None
     while True:

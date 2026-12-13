@@ -11,9 +11,17 @@ on:
         required: false
         default: "film.mp4"
       voice:
-        description: "Kokoro voice for script.txt if no vo.wav/vo.mp3 (e.g. am_onyx, am_michael)"
+        description: "Kokoro default voice for script.txt"
         required: false
         default: "am_onyx"
+      cast:
+        description: "Optional cast mapping (e.g. Detective=am_onyx,Dev=bm_george,Meera=af_heart)"
+        required: false
+        default: ""
+      speed:
+        description: "Voiceover speaking speed"
+        required: false
+        default: "0.9"
       crf:
         description: "H.264 CRF quality (lower = higher quality)"
         required: false
@@ -26,7 +34,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -72,9 +80,11 @@ jobs:
             echo "Missing film directory: $FILM_DIR"
             exit 1
           fi
-          # Ensure engine files are present even if only film.js/audio_mix.py were committed
           if [[ ! -f "$FILM_DIR/chars.js" ]]; then
             cp -rn "$SKILL_DIR/engine/"* "$FILM_DIR/" 2>/dev/null || cp -r "$SKILL_DIR/engine/"* "$FILM_DIR/"
+          fi
+          if [[ -f shared/evidence.js && ! -f "$FILM_DIR/evidence.js" ]]; then
+            cp shared/evidence.js "$FILM_DIR/evidence.js"
           fi
           if [[ -f "$FILM_DIR/lib3d.js" ]] || grep -qE "THREE|world3d" "$FILM_DIR/film.js" 2>/dev/null; then
             if [[ ! -f "$FILM_DIR/lib3d.js" ]]; then
@@ -85,9 +95,16 @@ jobs:
             fi
           fi
 
-          # Generate free Kokoro voiceover if script.txt exists and no voiceover audio is present
           if [[ -f "$FILM_DIR/script.txt" && ! -f "$FILM_DIR/vo.wav" && ! -f "$FILM_DIR/vo.mp3" ]]; then
-            python3 "$SKILL_DIR/scripts/tts.py" "$FILM_DIR" "$FILM_DIR/script.txt" --voice "${{ github.event.inputs.voice }}"
+            CAST_ARG=()
+            if [[ -n "${{ github.event.inputs.cast }}" ]]; then
+              CAST_ARG=(--cast "${{ github.event.inputs.cast }}")
+            fi
+            python3 "$SKILL_DIR/scripts/tts.py" "$FILM_DIR" "$FILM_DIR/script.txt" --voice "${{ github.event.inputs.voice }}" --speed "${{ github.event.inputs.speed }}" "${CAST_ARG[@]}"
+          fi
+
+          if [[ -f "$FILM_DIR/vo_lines.json" ]]; then
+            python3 -c "import json, pathlib; p = pathlib.Path('$FILM_DIR'); rows = json.loads((p / 'vo_lines.json').read_text(encoding='utf-8')); (p / 'vo_lines_data.js').write_text('window.VO_LINES = ' + json.dumps(rows, ensure_ascii=False) + ';\n', encoding='utf-8')"
           fi
 
       - name: Render storyboard or full MP4
@@ -106,7 +123,7 @@ jobs:
         run: |
           FILM_DIR="${{ github.event.inputs.film_dir }}"
           mkdir -p /tmp/stickman-artifacts
-          for f in "${{ github.event.inputs.out_name }}" contact_sheet.jpg storyboard.jpg vo.mp3 film.json; do
+          for f in "${{ github.event.inputs.out_name }}" contact_sheet.jpg storyboard.jpg vo.mp3 vo_lines.json film.json; do
             if [[ -f "$FILM_DIR/$f" ]]; then
               cp "$FILM_DIR/$f" /tmp/stickman-artifacts/
             fi
