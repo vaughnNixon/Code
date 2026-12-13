@@ -92,40 +92,44 @@ def main() -> None:
     ap.add_argument("--crf", default="23")
     ap.add_argument("--storyboard-only", action="store_true")
     ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--fetch-run", type=int, default=0, help="Skip dispatch and fetch/send an existing run ID")
     ap.add_argument("--send-tg", action="store_true")
     ap.add_argument("--msg", default="Update stickman film for remote render")
     args = ap.parse_args()
 
     token = load_token()
-    if not args.no_push:
-        git_push(args.msg)
+    if args.fetch_run:
+        run_id = args.fetch_run
+    else:
+        if not args.no_push:
+            git_push(args.msg)
 
-    before = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 5))
-    inputs = {
-        "film_dir": args.film_dir,
-        "out_name": args.out,
-        "voice": args.voice,
-        "crf": str(args.crf),
-        "storyboard_only": "true" if args.storyboard_only else "false",
-    }
-    gh_api("POST", f"/repos/{REPO}/actions/workflows/{WORKFLOW_FILE}/dispatches", token, {"ref": "main", "inputs": inputs})
-    print("[gh] workflow dispatched, waiting for run ID...")
+        before = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 5))
+        inputs = {
+            "film_dir": args.film_dir,
+            "out_name": args.out,
+            "voice": args.voice,
+            "crf": str(args.crf),
+            "storyboard_only": "true" if args.storyboard_only else "false",
+        }
+        gh_api("POST", f"/repos/{REPO}/actions/workflows/{WORKFLOW_FILE}/dispatches", token, {"ref": "main", "inputs": inputs})
+        print("[gh] workflow dispatched, waiting for run ID...")
 
-    run_id = None
-    for _ in range(24):
-        time.sleep(3)
-        _, raw = gh_api("GET", f"/repos/{REPO}/actions/workflows/{WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5", token)
-        runs = json.loads(raw).get("workflow_runs", [])
-        for r in runs:
-            if r.get("created_at", "") >= before:
-                run_id = r["id"]
-                print(f"[gh] run started: {r['html_url']}")
+        run_id = None
+        for _ in range(24):
+            time.sleep(3)
+            _, raw = gh_api("GET", f"/repos/{REPO}/actions/workflows/{WORKFLOW_FILE}/runs?event=workflow_dispatch&per_page=5", token)
+            runs = json.loads(raw).get("workflow_runs", [])
+            for r in runs:
+                if r.get("created_at", "") >= before:
+                    run_id = r["id"]
+                    print(f"[gh] run started: {r['html_url']}")
+                    break
+            if run_id:
                 break
-        if run_id:
-            break
 
-    if not run_id:
-        sys.exit("Could not find dispatched GitHub Actions run.")
+        if not run_id:
+            sys.exit("Could not find dispatched GitHub Actions run.")
 
     conclusion = None
     while True:
@@ -148,7 +152,9 @@ def main() -> None:
 
     dest_dir = REPO_DIR / "renders" / Path(args.film_dir).name
     dest_dir.mkdir(parents=True, exist_ok=True)
-    _, zip_bytes = gh_api("GET", artifacts[0]["archive_download_url"], token)
+    zip_bytes = subprocess.check_output(
+        ["curl", "-sSL", "-f", "-H", f"Authorization: Bearer {token}", "-H", "Accept: application/vnd.github+json", artifacts[0]["archive_download_url"]]
+    )
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
         zf.extractall(dest_dir)
     print(f"[done] extracted artifacts to {dest_dir}")
