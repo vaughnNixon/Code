@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate 4 native 9:16 cliffhanger Shorts from Episode 1 (natural US/UK drama banter)."""
 
+import json
 import shutil
 from pathlib import Path
 
@@ -155,9 +156,9 @@ FILM={{
    }});
 
    if(inPause){{
-    drawBanner(ctx,'{banner_pause}',{{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1}});
+    drawBanner(ctx,{banner_pause_js},{{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1}});
    }}else if(inRev){{
-    drawBanner(ctx,'{banner_end}',{{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))}});
+    drawBanner(ctx,{banner_end_js},{{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))}});
    }}
   }}
 
@@ -228,5 +229,13 @@ for s in SHORTS:
     (d / "script.txt").write_text(s["script"], encoding="utf-8")
     (d / "audio_mix.py").write_text(MIX_TMPL.format(slug=s["slug"]), encoding="utf-8")
     tilt = "0" if s["style"] == "cctv" else "-0.016"
-    (d / "film.js").write_text(FILM_TMPL.format(tilt=tilt, **s), encoding="utf-8")
+    (d / "film.js").write_text(
+        FILM_TMPL.format(
+            tilt=tilt,
+            banner_pause_js=json.dumps(s["banner_pause"]),
+            banner_end_js=json.dumps(s["banner_end"]),
+            **s,
+        ),
+        encoding="utf-8",
+    )
     print("updated", d)

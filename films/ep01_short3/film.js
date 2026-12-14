@@ -70,9 +70,9 @@ FILM={
    });
 
    if(inPause){
-    drawBanner(ctx,'CHECK THE HANDS',{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1});
+    drawBanner(ctx,"CHECK THE HANDS",{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1});
    }else if(inRev){
-    drawBanner(ctx,'WHO'S LYING? FULL CASE ON YOUTUBE',{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))});
+    drawBanner(ctx,"WHO'S LYING? FULL CASE ON YOUTUBE",{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))});
    }
   }
 
