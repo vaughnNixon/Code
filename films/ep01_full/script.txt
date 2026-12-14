@@ -1,36 +1,41 @@
-Detective: At two fourteen A.M., tech founder Vikram Rao vanished from his locked fourteenth-floor penthouse. Security found no forced entry... only an open balcony latch.
+Cole: Two fourteen A.M. My quiet coffee just died. Tech founder Evan Mercer vanished out of a locked fourteenth-floor penthouse in River North. No broken locks. Just a warm room and a whole lot of lies.
 
-Dev: Detective, I was forty kilometers away at the Grand Rex midnight show. My ticket stub, highway toll, and dashcam prove I never came near that building.
+Cole: Have a seat, Oliver. Rough night?
+Oliver: Rough? Evan's missing and you're looking at me like I did it. I was twenty miles across town at The Regal midnight show. Here's my ticket stub, the highway toll, and my dashcam. Take your pick.
+Cole: Very neat. Almost like you practiced it in the elevator.
 
-Detective: First, we photographed Vikram's study desk. Both Dev and assistant Meera swore Vikram was completely alone.
+Cole: Before we talk about your movie, take a look at Evan's desk. You and his assistant Claire both told me he was working alone.
 
-Detective: [pause 2.2] Yet two fresh espresso cups sat side by side, and one had just been knocked over. Nobody pours two midnight espressos for an empty room.
+Cole: [pause 2.4] Two half-drunk espresso cups. One knocked straight onto his notepad. Nobody makes two midnight espressos just to stare at a wall, Oliver.
 
-Meera: Please, I left at ten thirty! Why are you looking at me like I broke into his penthouse?
+Claire: Hold on. I left at ten thirty! Why are you looking at me like I broke into his place?
+Cole: Because building security pulled your snapped keycard out of the fourteenth-floor stairwell, Claire. Wanna try that again?
+Claire: Okay, fine! I came back at eleven thirty for my laptop. He was fine! Check the door, I couldn't even get past the deadbolt!
 
-Detective: Because maintenance found Meera's snapped plastic keycard near the fourteenth-floor stairwell.
+Cole: She's telling the truth on one thing. That deadbolt only turns from the inside. Whoever was in that room... Evan let them in.
 
-Detective: [pause 2.2] She admitted rushing back at eleven thirty for her laptop. Yet look at the door deadbolt—it locks only from inside, meaning she could not have staged the room.
+Cole: Which leaves just you, Oliver. Twenty miles out at The Regal.
+Oliver: I already handed you the ticket, Cole. Check my umbrella, check my shoes, check my car. It was pouring all night.
+Cole: Oh, I did.
 
-Detective: That left only one alibi standing... Dev's forty-kilometer drive to the cinema.
-Dev: Check my umbrella, check my shoes, check my car. It was pouring rain all night.
+Cole: You swore you walked three blocks from the parking garage in a storm. Take a good look.
 
-Detective: Dev claimed he walked three blocks through a heavy midnight downpour from the cinema lot.
+Cole: [pause 3.0] Show me a guy who walked three blocks in a Chicago downpour... and came back with a strapped, bone-dry umbrella and spotless shoes. Go ahead. I'll wait.
 
-Detective: [pause 3.0] Look at his black umbrella and polished shoes from that same night. In a storm, a man who walks three blocks does not return with a strapped, bone-dry umbrella.
+Oliver: Alright, so I found a spot closer to the door! My highway toll still puts me twenty miles out at eleven forty!
+Cole: Yeah, let's talk about that drive. Straight through heavy rain, right?
 
-Detective: Next, Dev insisted he drove forty kilometers on the highway at eleven forty through torrential rain.
+Cole: [pause 3.0] Look at your windshield under the streetlamp. Dry dust. Dry leaves sitting right across both wipers. You drove twenty miles in a storm and didn't turn your wipers on once? Give me a break.
 
-Detective: [pause 3.0] Yet his sedan windshield was coated in undisturbed dry dust, with dry leaves resting right across both wipers. If he drove forty kilometers in the rain, those blades would have wiped clean arcs.
+Cole: And then my guys slid a flashlight under Evan's sofa.
 
-Detective: Then forensics slid a flashlight under the penthouse sofa and pulled out a shattered silver wristwatch.
+Cole: [pause 3.0] A shattered silver watch. Glass cracked in a scuffle. Look at the hands. Eleven forty. Funny, isn't it? Eleven forty is the exact minute your movie started.
 
-Detective: [pause 3.0] Its crystal cracked during a struggle, stopping both hands at eleven forty. Eleven forty was the exact minute Dev claimed his movie began.
+Oliver: Wait, that doesn't prove a thing! You just said my car never moved! How could I be in two places at once?!
+Cole: That's the best question you've asked all night.
 
-Dev: Wait... that watch doesn't prove anything! How could I leave the building if my car never moved?
+Cole: So we pulled the basement garage camera from nineteen minutes later. Spot what Oliver missed before time runs out.
 
-Detective: So we pulled the basement garage security camera from nineteen minutes later. Spot the final proof before time runs out.
+Cole: [pause 3.5] Look at your trunk. Popped two inches open. Yellow raincoat pinched right in the latch, dripping rainwater onto dry concrete. You bought the ticket that afternoon, paid a runner to carry your phone through the toll, took the service stairs up to Evan's floor... and left your wet gear in the car that never moved.
 
-Detective: [pause 3.5] Look at the trunk lid—unlatched, with a soaked yellow raincoat pinched in the gap, dripping water onto dry concrete. Dev bought the ticket earlier, hired someone to carry his phone across town, and never left the building at all.
-
-Detective: You can fake a movie ticket. You can fake a drive. But real physics never lies.
+Cole: You planned every receipt, Oliver. Too bad you forgot how rain works.

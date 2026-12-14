@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 4 native 9:16 cliffhanger Shorts from Episode 1 assets."""
+"""Generate 4 native 9:16 cliffhanger Shorts from Episode 1 (natural US/UK drama banter)."""
 
 import shutil
 from pathlib import Path
@@ -19,30 +19,30 @@ SHORTS = [
         "ts": "",
         "focus": "[0.31, 0.50]",
         "radius": 116,
-        "banner_pause": "SPOT THE LIE BEFORE TIME RUNS OUT",
+        "banner_pause": "SPOT THE LIE",
         "banner_end": "FULL CASE ON YOUTUBE",
         "script": (
-            "Dev: Detective, I walked three blocks through the midnight downpour from the Grand Rex cinema.\n\n"
-            "Detective: Dev swore his midnight walk proved he was forty kilometers away. Look at his umbrella and shoes from that same night.\n\n"
-            "Detective: [pause 3.0] In a heavy storm, how do you walk three blocks and return with a strapped, bone-dry umbrella? Watch the full case on YouTube.\n"
+            "Oliver: Cole, I walked three blocks in pouring rain from The Regal garage. Check my umbrella, check my shoes.\n\n"
+            "Cole: Oh, I did. Take a good look at your things from that night.\n\n"
+            "Cole: [pause 3.0] Show me a guy who walked three blocks in a Chicago storm and came back with a bone-dry umbrella. Full case on YouTube.\n"
         ),
     },
     {
         "slug": "ep01_short2",
-        "title": "40 KM IN A STORM?",
+        "title": "20 MILES IN A STORM?",
         "clue_file": "clue_04_windshield.jpg",
         "style": "polaroid",
         "badge": "EVIDENCE #04",
-        "cap": "SEDAN WINDSHIELD — DRY DUST",
+        "cap": "WINDSHIELD — DRY DUST",
         "ts": "",
         "focus": "[0.56, 0.58]",
         "radius": 122,
-        "banner_pause": "SPOT THE CONTRADICTION",
+        "banner_pause": "WHAT'S WRONG HERE?",
         "banner_end": "FULL CASE ON YOUTUBE",
         "script": (
-            "Dev: My highway toll and dashcam prove I drove forty kilometers through pouring rain at eleven forty.\n\n"
-            "Detective: That sounded airtight... until forensics photographed his sedan windshield under the streetlamp.\n\n"
-            "Detective: [pause 3.0] If he drove forty kilometers in a storm, why are dry leaves and dust sitting undisturbed across both wipers? Full case on YouTube.\n"
+            "Oliver: My highway toll puts me twenty miles across town at eleven forty, Cole. Straight through the storm.\n\n"
+            "Cole: Yeah, let's talk about that drive. Here's your sedan under the streetlamp.\n\n"
+            "Cole: [pause 3.0] Dry dust. Dry leaves sitting across both wipers. You drove twenty miles in heavy rain and didn't turn your wipers on once? Full case on YouTube.\n"
         ),
     },
     {
@@ -56,11 +56,11 @@ SHORTS = [
         "focus": "[0.50, 0.50]",
         "radius": 118,
         "banner_pause": "CHECK THE HANDS",
-        "banner_end": "WHO IS LYING? FULL CASE ON YOUTUBE",
+        "banner_end": "WHO'S LYING? FULL CASE ON YOUTUBE",
         "script": (
-            "Dev: Look at my movie ticket. The Grand Rex midnight show started at eleven forty sharp.\n\n"
-            "Detective: Then forensics slid a flashlight under the penthouse sofa and pulled out a shattered silver watch.\n\n"
-            "Detective: [pause 3.0] Its glass broke during a struggle right at eleven forty—the exact minute his movie began. Who faked their alibi? Full case on YouTube.\n"
+            "Oliver: Look at my ticket. The midnight show at The Regal started at eleven forty sharp.\n\n"
+            "Cole: Funny. My guys slid a flashlight under Evan's sofa and found a shattered silver watch.\n\n"
+            "Cole: [pause 3.0] Glass broke in a scuffle right at eleven forty—the exact minute your movie started. Still sure you were across town? Full case on YouTube.\n"
         ),
     },
     {
@@ -73,17 +73,17 @@ SHORTS = [
         "ts": "23:54:12",
         "focus": "[0.45, 0.69]",
         "radius": 112,
-        "banner_pause": "SPOT THE PROOF BEFORE TIME RUNS OUT",
-        "banner_end": "HOW DID HE FAKE HIS PHONE? FULL CASE ON YOUTUBE",
+        "banner_pause": "SPOT WHAT HE MISSED",
+        "banner_end": "HOW DID HE DO IT? FULL CASE ON YOUTUBE",
         "script": (
-            "Dev: How could I stage a penthouse if my sedan never even left the underground garage?\n\n"
-            "Detective: So we pulled the basement garage camera from nineteen minutes after the struggle. Look closely.\n\n"
-            "Detective: [pause 3.2] An unlatched trunk, a soaked raincoat pinched in the gap, and water dripping onto dry concrete. How did he fake being across town? Full case on YouTube.\n"
+            "Oliver: Wait, you just said my car never moved! How could I be in two places at once?!\n\n"
+            "Cole: That's the best question you've asked all night. Look at your basement camera nineteen minutes later.\n\n"
+            "Cole: [pause 3.2] Popped trunk, yellow raincoat pinched in the latch, dripping onto dry concrete. How did he fake the drive? Full case on YouTube.\n"
         ),
     },
 ]
 
-FILM_TMPL = """// {title} — Native 9:16 Short cut from Episode 1
+FILM_TMPL = """// {title} — Native 9:16 Short cut from Episode 1 (Natural Drama Redo)
 const DET_X=670,SUSP_X=1250,SEAT_Y=560,VO_AT=0.5;
 const LINES=window.VO_LINES||[];
 
@@ -96,7 +96,7 @@ function beatWin(b,fbS,fbE){{
 const B=[beatWin(0,0.5,6.5),beatWin(1,7.5,14.5),beatWin(2,17.5,27.0)];
 const DUR_FRAMES=Math.ceil((B[2][1]+1.5)*30);
 const TOTAL_DUR=DUR_FRAMES/30;
-const CUT_T=[0,B[1][0],B[2][1]+1.5];
+const CUT_T=[0,B[1][0],TOTAL_DUR];
 const CUTF=[0,Math.round(B[1][0]*30),DUR_FRAMES];
 
 function isTalking(t,vid){{
@@ -111,7 +111,7 @@ function detective(t){{
   blink:blinkAt(t,[2.1,5.2]),hands:{{l:[-145,210],r:[145,205]}}}};
 }}
 
-function devChar(t){{
+function oliverChar(t){{
  const spk=isTalking(t,'bm_george');
  return {{x:SUSP_X,y:SEAT_Y,s:1,face:-1,noLegs:true,breath:t*2.2,
   look:-.78,lookY:.08,brow:.3,sad:.18,mouth:spk?talk(t,0,TOTAL_DUR):.16,
@@ -133,8 +133,8 @@ FILM={{
   const st=isClue?CUT_T[1]:t;
   const bg=layer('bg',cam);drawRoom(bg,true,st,st*.4);
   const act=layer('act',cam);
-  actor(act,'detective',STRANGER,detective(st),cam,'rgba(255,186,150,1)',1);
-  actor(act,'dev',FRIEND,devChar(st),cam);
+  actor(act,'cole',STRANGER,detective(st),cam,'rgba(255,186,150,1)',1);
+  actor(act,'oliver',FRIEND,oliverChar(st),cam);
   const fg=layer('fg',cam);drawRoomTable(fg);
   comp([['bg',cam.b[0]],['act',isClue?12:0],['fg',cam.b[1]]]);
 
@@ -161,11 +161,11 @@ FILM={{
    }}
   }}
 
-  const ln=getActiveLine(t,VO_AT);
+  const ln=(window.VO_LINES||[]).find(l=>t>=l.start+VO_AT&&t<=l.end+VO_AT);
   if(ln){{
-   const spk=ln.voice==='bm_george'?'DEV':'DETECTIVE';
+   const spk=ln.voice==='bm_george'?'OLIVER':'COLE';
    const col='#F6B73C';
-   if(spk!=='DETECTIVE')drawSpeakerBadge(ctx,spk,col);
+   if(spk!=='COLE')drawSpeakerBadge(ctx,spk,col);
    drawSubtitle(ctx,ln.text,{{speaker:spk,accent:col}});
   }}
  }}
@@ -229,4 +229,4 @@ for s in SHORTS:
     (d / "audio_mix.py").write_text(MIX_TMPL.format(slug=s["slug"]), encoding="utf-8")
     tilt = "0" if s["style"] == "cctv" else "-0.016"
     (d / "film.js").write_text(FILM_TMPL.format(tilt=tilt, **s), encoding="utf-8")
-    print("created", d)
+    print("updated", d)

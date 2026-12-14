@@ -10,8 +10,10 @@ m = Mix(info["dur"], seed=42)
 SFX, MUSIC, VOICE = True, True, "vo.wav"
 
 if SFX:
-    m.room_bed([(0, .85), (18, .65), (info["dur"] - 8, .5), (info["dur"], .25)])
-    m.drone([(0, .06), (18, .22), (info["dur"] * .65, .45), (info["dur"] - 4, .55), (info["dur"], .2)])
+    rain_end = next((e["t"] for e in info["events"] if e["k"] == "rain_end"), 11.5)
+    m.room_bed([(0, .85), (rain_end, .75), (info["dur"] - 8, .5), (info["dur"], .25)])
+    m.rain_bed([(0, .75), (rain_end, .75), (rain_end + 1.0, 0.0), (info["dur"], 0.0)])
+    m.drone([(0, .05), (rain_end, .15), (info["dur"] * .65, .45), (info["dur"] - 4, .55), (info["dur"], .2)])
     for e in info["events"]:
         t, k = e["t"], e["k"]
         if k == "click":

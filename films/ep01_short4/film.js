@@ -1,4 +1,4 @@
-// LOOK AT THE TRUNK — Native 9:16 Short cut from Episode 1
+// LOOK AT THE TRUNK — Native 9:16 Short cut from Episode 1 (Natural Drama Redo)
 const DET_X=670,SUSP_X=1250,SEAT_Y=560,VO_AT=0.5;
 const LINES=window.VO_LINES||[];
 
@@ -11,7 +11,7 @@ function beatWin(b,fbS,fbE){
 const B=[beatWin(0,0.5,6.5),beatWin(1,7.5,14.5),beatWin(2,17.5,27.0)];
 const DUR_FRAMES=Math.ceil((B[2][1]+1.5)*30);
 const TOTAL_DUR=DUR_FRAMES/30;
-const CUT_T=[0,B[1][0],B[2][1]+1.5];
+const CUT_T=[0,B[1][0],TOTAL_DUR];
 const CUTF=[0,Math.round(B[1][0]*30),DUR_FRAMES];
 
 function isTalking(t,vid){
@@ -26,7 +26,7 @@ function detective(t){
   blink:blinkAt(t,[2.1,5.2]),hands:{l:[-145,210],r:[145,205]}};
 }
 
-function devChar(t){
+function oliverChar(t){
  const spk=isTalking(t,'bm_george');
  return {x:SUSP_X,y:SEAT_Y,s:1,face:-1,noLegs:true,breath:t*2.2,
   look:-.78,lookY:.08,brow:.3,sad:.18,mouth:spk?talk(t,0,TOTAL_DUR):.16,
@@ -48,8 +48,8 @@ FILM={
   const st=isClue?CUT_T[1]:t;
   const bg=layer('bg',cam);drawRoom(bg,true,st,st*.4);
   const act=layer('act',cam);
-  actor(act,'detective',STRANGER,detective(st),cam,'rgba(255,186,150,1)',1);
-  actor(act,'dev',FRIEND,devChar(st),cam);
+  actor(act,'cole',STRANGER,detective(st),cam,'rgba(255,186,150,1)',1);
+  actor(act,'oliver',FRIEND,oliverChar(st),cam);
   const fg=layer('fg',cam);drawRoomTable(fg);
   comp([['bg',cam.b[0]],['act',isClue?12:0],['fg',cam.b[1]]]);
 
@@ -70,17 +70,17 @@ FILM={
    });
 
    if(inPause){
-    drawBanner(ctx,'SPOT THE PROOF BEFORE TIME RUNS OUT',{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1});
+    drawBanner(ctx,'SPOT WHAT HE MISSED',{y:H*.14,progress:seg(t,tPause0,tRev),accent:'#F6B73C',alpha:1});
    }else if(inRev){
-    drawBanner(ctx,'HOW DID HE FAKE HIS PHONE? FULL CASE ON YOUTUBE',{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))});
+    drawBanner(ctx,'HOW DID HE DO IT? FULL CASE ON YOUTUBE',{y:H*.14,accent:'#FF3B30',alpha:ease(seg(t,tRev,tRev+.35))});
    }
   }
 
-  const ln=getActiveLine(t,VO_AT);
+  const ln=(window.VO_LINES||[]).find(l=>t>=l.start+VO_AT&&t<=l.end+VO_AT);
   if(ln){
-   const spk=ln.voice==='bm_george'?'DEV':'DETECTIVE';
+   const spk=ln.voice==='bm_george'?'OLIVER':'COLE';
    const col='#F6B73C';
-   if(spk!=='DETECTIVE')drawSpeakerBadge(ctx,spk,col);
+   if(spk!=='COLE')drawSpeakerBadge(ctx,spk,col);
    drawSubtitle(ctx,ln.text,{speaker:spk,accent:col});
   }
  }
