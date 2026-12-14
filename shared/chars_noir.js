@@ -1,4 +1,4 @@
-// ===== NOIR CHARACTER RIG: Distinct silhouettes, jaw shapes, hair, blazers/coats, and 5 emotional presets =====
+// ===== NOIR CHARACTER RIG: Distinct silhouettes, jaw shapes, eye/brow geometry, hair, blazers/coats, and 6 emotional presets =====
 const INK='#1c1a2b';
 const HERO={skin:'#F8E9CC',cloth:'#FF6B5E',hood:'#E4493F',hand:'#F8E9CC',face:INK,leg:'#2C2A49',shoe:'#17141F',finger:INK};
 const FRIEND={skin:'#E8C097',cloth:'#D96B27',hood:'#A84A18',hand:'#E8C097',face:INK,leg:'#2A2738',shoe:'#15131D',finger:INK,jaw:'square',hairStyle:'parted',hair:'#2A1F28'};
@@ -12,22 +12,26 @@ const GUEST_B={skin:'#E9C7A2',cloth:'#3A5C9A',hood:'#223A6C',hand:'#E9C7A2',face
 
 const UA=102,FA=98,HR=96,TH=235,THIGH=130,SHIN=130,STANDY=TH+250,TW=215;
 
-// Apply one of the 5 explicit emotional states while keeping lip-sync `open` separate from `mouth`.
+// Apply one of the 6 explicit emotional states while keeping lip-sync `open` separate from `mouth`.
+// States: neutral_cold, fake_calm, defensive_tense, panicked_sweat, shocked, knowing_smirk
+// (tense_sweat -> panicked_sweat and smug_reveal -> knowing_smirk kept as aliases).
 function applyExpr(p,expr,t,isTalking=false,talkSpeed=11){
  const base=Object.assign({},p);
  if(expr==='neutral_cold'){
-  base.brow=-0.22;base.sad=-0.12;base.mouth=-0.08;base.mouthW=22;base.narrow=0.25;
+  base.brow=-0.22;base.sad=-0.14;base.mouth=-0.04;base.mouthW=21;base.narrow=0.28;
  }else if(expr==='fake_calm'){
-  base.brow=0.22;base.sad=0.10;base.mouth=0.20;base.mouthW=17;
- }else if(expr==='tense_sweat'){
-  base.brow=-0.12;base.sad=0.52;base.mouth=-0.38;base.mouthW=22;base.wavyMouth=true;
+  base.brow=0.12;base.sad=0.26;base.mouth=0.17;base.mouthW=16;base.smirk=0.25;
+ }else if(expr==='defensive_tense'){
+  base.brow=-0.16;base.sad=0.42;base.mouth=-0.26;base.mouthW=22;base.narrow=0.14;
+ }else if(expr==='panicked_sweat'||expr==='tense_sweat'){
+  base.brow=0.10;base.sad=0.56;base.mouth=-0.38;base.mouthW=22;base.wide=0.75;base.wavyMouth=true;
   base.sweat=0.45+0.55*((t*1.1)%1);
   base.look=(base.look||0)+Math.sin(t*5.2)*0.08;
  }else if(expr==='shocked'){
-  base.brow=0.65;base.sad=0.55;base.wide=1;base.mouth=-0.30;
-  if(!isTalking)base.open=0.48;
- }else if(expr==='smug_reveal'){
-  base.brow=0.28;base.sad=0.18;base.mouth=0.30;base.mouthW=20;base.narrow=0.15;
+  base.brow=0.68;base.sad=0.55;base.wide=1.1;base.mouth=-0.30;
+  if(!isTalking)base.open=0.46;
+ }else if(expr==='knowing_smirk'||expr==='smug_reveal'){
+  base.brow=0.30;base.sad=0.14;base.mouth=0.24;base.mouthW=19;base.narrow=0.18;base.smirk=1;
  }
  if(isTalking){
   base.open=0.18+0.44*Math.abs(Math.sin(t*talkSpeed)*Math.sin(t*talkSpeed*0.37+1));
@@ -115,12 +119,12 @@ function drawPerson(x,ch,p){
    if(p.laugh){x.beginPath();x.arc(e,fy+6,13,Math.PI*1.1,Math.PI*1.9);x.stroke();}
    else if(bl>.5){x.beginPath();x.moveTo(e-12,fy);x.lineTo(e+12,fy);x.stroke();}
    else{
-    const eh=Math.max(3,13*(1-bl*1.6)*(1-nr*.45)+2+(p.wide||0)*4);
-    x.beginPath();x.ellipse(e,fy,7.5,eh,0,0,7);x.fill();
+    const eh=Math.max(3,(ch.eyeH||13)*(1-bl*1.6)*(1-nr*.45)+2+(p.wide||0)*4);
+    x.beginPath();x.ellipse(e,fy,ch.eyeW||7.5,eh,0,0,7);x.fill();
     if(ch.lashes){x.lineWidth=3.5;x.beginPath();x.moveTo(e+(i?5:-5),fy-eh+2);x.lineTo(e+(i?14:-14),fy-eh-4);x.stroke();}
    }
-   const by=fy-30-(p.brow||0)*7,sl=(p.sad||0)*8*(i?-1:1);
-   x.lineWidth=6.5;x.beginPath();x.moveTo(e-14,by+sl);x.lineTo(e+14,by-sl);x.stroke();
+   const by=fy-30-(p.brow||0)*7+(i&&p.smirk?-5:0),sl=(p.sad||0)*8*(i?-1:1);
+   x.lineWidth=ch.browW||6.5;x.beginPath();x.moveTo(e-14,by+sl);x.lineTo(e+14,by-sl);x.stroke();
   }
   const m=p.mouth||0,my=fy+44,mx=fx*.95,mw=p.mouthW||24;
   x.lineWidth=6.5;x.beginPath();
@@ -128,6 +132,8 @@ function drawPerson(x,ch,p){
    x.ellipse(mx,my+5,11+p.open*7,3+p.open*15,0,0,7);x.fill();
   }else if(p.wavyMouth){
    x.moveTo(mx-mw,my+2);x.quadraticCurveTo(mx-mw*.45,my-7,mx,my+2);x.quadraticCurveTo(mx+mw*.45,my+9,mx+mw,my);x.stroke();
+  }else if(p.smirk){
+   x.moveTo(mx-mw*.85,my+2);x.quadraticCurveTo(mx+mw*.15,my+m*18,mx+mw,my-m*26*(p.smirk||1));x.stroke();
   }else{
    x.moveTo(mx-mw,my-m*5);x.quadraticCurveTo(mx,my+m*22,mx+mw,my-m*5);x.stroke();
   }
