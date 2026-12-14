@@ -32,6 +32,8 @@ function drawEvidenceCard(x, img, opts) {
   ringRadius = 78,
   ringColor = '#FF3B30',
   flash = 0,
+  panX = 0,               // subtle horizontal pan (±15px) for zero-static-frame drift
+  panY = 0,
  } = opts || {};
 
  const pad = style === 'polaroid' ? 20 : 12;
@@ -79,8 +81,8 @@ function drawEvidenceCard(x, img, opts) {
 
  const fx = focus[0] * imgW;
  const fy = focus[1] * imgH;
- const ox = clamp(imgW / 2 - fx * zoom, imgW * (1 - zoom), 0);
- const oy = clamp(imgH / 2 - fy * zoom, imgH * (1 - zoom), 0);
+ const ox = clamp(imgW / 2 - fx * zoom + panX, imgW * (1 - zoom), 0);
+ const oy = clamp(imgH / 2 - fy * zoom + panY, imgH * (1 - zoom), 0);
  x.drawImage(img, px + ox, py + oy, imgW * zoom, imgH * zoom);
 
  if (style === 'cctv') {
