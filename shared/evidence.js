@@ -27,6 +27,7 @@ function drawEvidenceCard(x, img, opts) {
   slide = 1,
   tilt = -0.02,
   zoom = 1,
+  cardScale = 1,          // optional whole-card zoom punch (e.g. 1.0 -> 1.12 on clue reveal)
   focus = [0.5, 0.5],
   ring = 0,
   ringRadius = 78,
@@ -51,6 +52,7 @@ function drawEvidenceCard(x, img, opts) {
  x.globalAlpha = alpha;
  x.translate(cx, cy + enterOffset);
  x.rotate(tilt * (0.4 + 0.6 * ease(slide)));
+ if (cardScale !== 1) x.scale(cardScale, cardScale);
 
  x.shadowColor = 'rgba(0, 0, 0, 0.68)';
  x.shadowBlur = 34;
@@ -79,11 +81,13 @@ function drawEvidenceCard(x, img, opts) {
  x.rect(px, py, imgW, imgH);
  x.clip();
 
+ // Ensure panX/panY always have headroom so drift never collapses to 0 at zoom=1.0
+ const dz = (panX || panY) ? Math.max(zoom, 1.06) : zoom;
  const fx = focus[0] * imgW;
  const fy = focus[1] * imgH;
- const ox = clamp(imgW / 2 - fx * zoom + panX, imgW * (1 - zoom), 0);
- const oy = clamp(imgH / 2 - fy * zoom + panY, imgH * (1 - zoom), 0);
- x.drawImage(img, px + ox, py + oy, imgW * zoom, imgH * zoom);
+ const ox = clamp(imgW / 2 - fx * dz + panX, imgW * (1 - dz), 0);
+ const oy = clamp(imgH / 2 - fy * dz + panY, imgH * (1 - dz), 0);
+ x.drawImage(img, px + ox, py + oy, imgW * dz, imgH * dz);
 
  if (style === 'cctv') {
   x.fillStyle = 'rgba(0, 20, 14, 0.14)';
@@ -98,7 +102,7 @@ function drawEvidenceCard(x, img, opts) {
   x.lineWidth = 7;
   x.globalAlpha = alpha * clamp(ring * 1.4);
   x.beginPath();
-  x.arc(px + ox + fx * zoom, py + oy + fy * zoom, ringRadius * pulse, 0, Math.PI * 2 * clamp(ring));
+  x.arc(px + ox + fx * dz, py + oy + fy * dz, ringRadius * pulse, 0, Math.PI * 2 * clamp(ring));
   x.stroke();
  }
  x.restore();
